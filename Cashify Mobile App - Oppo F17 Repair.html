@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cashify - Sell, Buy & Repair Mobile Phones</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cashify: {
+              teal: '#42C8B7',
+              darkTeal: '#2BA898',
+              lightMint: '#EAF9F7',
+              softMint: '#F4FBFB',
+              slate: '#222222',
+              muted: '#6B7280',
+              green: '#16A34A',
+              lightGreen: '#DCFCE7'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Mobile App Shell Styling (GitHub Pages & Real Mobile Ready) */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #F8FAFC;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        background-color: #E2E8F0;
+        background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+        background-size: 20px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+    }
+
+    /* App Viewport Container (100% full-screen on real mobile, sleek frame on desktop) */
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      min-height: 100vh;
+      background-color: #F8FAFC;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    @media (min-width: 480px) {
+      .app-shell {
+        max-width: 430px;
+        height: 94vh;
+        min-height: auto;
+        max-height: 932px;
+        border-radius: 34px;
+        border: 6px solid #1E293B;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06);
+      }
+    }
+
+    /* Hide scrollbars cleanly inside app container */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth View Transitions */
+    .view-section {
+      display: none;
+      animation: fadeSlideUp 0.24s ease-out;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.03); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Custom Dashed Coupon Border */
+    .coupon-box {
+      border: 1.5px dashed #42C8B7;
+      background: linear-gradient(135deg, #F4FBFB 0%, #EAF9F7 100%);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile App Container -->
+  <div class="app-shell" id="appShell">
+
+    <!-- ==================== TOP APP HEADER ==================== -->
+    <header id="mainHeader" class="bg-white px-4 pt-3 pb-3 border-b border-gray-100 z-20 shrink-0">
+      <div class="flex items-center justify-between">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('home')">
+          <div class="w-9 h-9 rounded-xl bg-cashify-teal flex items-center justify-center shadow-sm">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M16.5 7.5C15.3 6.2 13.7 5.5 11.8 5.5C8.1 5.5 5.2 8.4 5.2 12C5.2 15.6 8.1 18.5 11.8 18.5C13.7 18.5 15.3 17.8 16.5 16.5" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="17.5" cy="12" r="2" fill="white"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-xl tracking-tight text-cashify-slate">CASHIFY</span>
+            <span class="block text-[10px] font-semibold text-cashify-darkTeal -mt-1 tracking-wide">REPAIR • SELL • BUY</span>
+          </div>
+        </div>
+
+        <!-- Location Selector Pill -->
+        <button onclick="toggleCityModal()" class="flex items-center gap-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 px-2.5 py-1.5 rounded-full transition">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-cashify-teal"></i>
+          <span id="selectedCityText" class="text-xs font-semibold text-gray-700 max-w-[95px] truncate">Ahmedabad</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400"></i>
+        </button>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="mt-2.5 relative" onclick="navigateTo('repair')">
+        <div class="flex items-center bg-gray-100/90 border border-gray-200/80 rounded-xl px-3 py-2 cursor-pointer">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 mr-2"></i>
+          <span class="text-xs text-gray-500 font-medium">Search "Oppo F17 Screen Repair"...</span>
+          <span class="ml-auto text-[10px] font-bold bg-cashify-lightMint text-cashify-darkTeal px-2 py-0.5 rounded-md">OFFER</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== SCROLLABLE MAIN CONTENT ==================== -->
+    <main id="appContent" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+
+      <!-- ============================================================ -->
+      <!-- VIEW 1: HOME SCREEN                                          -->
+      <!-- ============================================================ -->
+      <section id="view-home" class="view-section active px-4 pt-3 space-y-4">
+
+        <!-- Hero Promo Banner -->
+        <div onclick="openDeviceRepair('Oppo F17')" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#23A696] via-[#42C8B7] to-[#299E8F] p-4 text-white shadow-md cursor-pointer active:scale-[0.99] transition">
+          <div class="relative z-10 max-w-[68%]">
+            <span class="inline-block bg-white/20 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1.5">
+              ⚡ 60-Min Doorstep Repair
+            </span>
+            <h1 class="font-display font-extrabold text-lg leading-snug">
+              Oppo F17 Screen Repair at Just <span class="bg-yellow-300 text-gray-900 px-1.5 py-0.5 rounded-md">₹99*</span>
+            </h1>
+            <p class="text-[11px] text-white/90 mt-1 leading-relaxed">
+              Cheap LCD starts at ₹1,100. Use code <strong class="underline">OPPO99</strong> at checkout!
+            </p>
+            <button class="mt-3 bg-white text-cashify-slate font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm inline-flex items-center gap-1.5">
+              Book Repair Now
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-cashify-darkTeal"></i>
+            </button>
+          </div>
+
+          <!-- Decorative Phone Illustration in Banner -->
+          <div class="absolute -right-2 -bottom-3 w-28 h-36 opacity-95 pointer-events-none">
+            <svg viewBox="0 0 120 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="10" width="92" height="154" rx="16" fill="#1E293B" stroke="#E2E8F0" stroke-width="3"/>
+              <rect x="20" y="18" width="80" height="138" rx="11" fill="url(#screenGrad)"/>
+              <circle cx="34" cy="28" r="3" fill="#0F172A"/>
+              <path d="M42 75L56 89L82 63" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="35" y="105" width="50" height="8" rx="4" fill="white" fill-opacity="0.7"/>
+              <rect x="44" y="119" width="32" height="6" rx="3" fill="white" fill-opacity="0.5"/>
+              <defs>
+                <linearGradient id="screenGrad" x1="20" y1="18" x2="100" y2="156" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8"/>
+                  <stop offset="1" stop-color="#10B981"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Quick Services Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="font-display font-bold text-sm text-cashify-slate">Our Services</h2>
+            <span class="text-[11px] font-semibold text-cashify-darkTeal">100% Safe & Certified</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2.5">
+            <!-- Repair Service -->
+            <button onclick="navigateTo('repair')" class="bg-white p-2.5 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center hover:border-cashify-teal transition active:scale-95">
+              <div class="w-11 h-11 rounded-xl bg-cashify-lightMint flex items-center justify-center mb-1.5 relative">
+                <i data-lucide="wrench" class="w-5 h-5 text-cashify-darkTeal"></i>
+                <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] font-bold px-1 rounded">HOT</span>
+              </div>
+              <span class="text-[11px] font-bold text-gray-800 leading-tight">Repair Phone</span>
+            </button>
+
+            <!-- Sell Phone -->
+            <button onclick="navigateTo('sell')" class="bg-white p-2.5 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center hover:border-cashify-teal transition active:scale-95">
+              <div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center mb-1.5">
+                <i data-lucide="indian-rupee" class="w-5 h-5 text-amber-600"></i>
+              </div>
+              <span class="text-[11px] font-bold text-gray-800 leading-tight">Sell Phone</span>
+            </button>
+
+            <!-- Screen Repair -->
+            <button onclick="openDeviceRepair('Oppo F17')" class="bg-white p-2.5 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center hover:border-cashify-teal transition active:scale-95">
+              <div class="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center mb-1.5">
+                <i data-lucide="smartphone" class="w-5 h-5 text-blue-600"></i>
+              </div>
+              <span class="text-[11px] font-bold text-gray-800 leading-tight">Screen Repair</span>
+            </button>
+
+            <!-- My Orders -->
+            <button onclick="navigateTo('orders')" class="bg-white p-2.5 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center hover:border-cashify-teal transition active:scale-95">
+              <div class="w-11 h-11 rounded-xl bg-purple-50 flex items-center justify-center mb-1.5">
+                <i data-lucide="package-check" class="w-5 h-5 text-purple-600"></i>
+              </div>
+              <span class="text-[11px] font-bold text-gray-800 leading-tight">My Bookings</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Trending Repair Models (Highlighting Oppo F17) -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="font-display font-bold text-sm text-cashify-slate">Popular Models for Repair</h2>
+            <button onclick="navigateTo('repair')" class="text-xs font-bold text-cashify-darkTeal">View All</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Featured Card: Oppo F17 -->
+            <div onclick="openDeviceRepair('Oppo F17')" class="bg-white rounded-2xl p-3 border-2 border-cashify-teal shadow-sm relative cursor-pointer active:scale-[0.98] transition">
+              <span class="absolute top-2 right-2 bg-cashify-teal text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full">
+                OFFER ₹99
+              </span>
+              <div class="w-full h-24 bg-cashify-softMint rounded-xl flex items-center justify-center mb-2">
+                <svg width="46" height="78" viewBox="0 0 60 105" fill="none">
+                  <rect x="4" y="2" width="52" height="101" rx="9" fill="#1E293B"/>
+                  <rect x="7" y="5" width="46" height="95" rx="7" fill="url(#oppoF17Grad)"/>
+                  <circle cx="15" cy="11" r="2" fill="#0F172A"/>
+                  <rect x="22" y="96" width="16" height="2" rx="1" fill="white" fill-opacity="0.6"/>
+                  <defs>
+                    <linearGradient id="oppoF17Grad" x1="7" y1="5" x2="53" y2="100" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#F97316"/>
+                      <stop offset="0.5" stop-color="#EC4899"/>
+                      <stop offset="1" stop-color="#3B82F6"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <span class="text-[10px] font-bold text-cashify-darkTeal uppercase">OPPO</span>
+              <h3 class="font-bold text-sm text-gray-900">Oppo F17</h3>
+              <div class="flex items-center justify-between mt-1.5 pt-1.5 border-t border-gray-100">
+                <div>
+                  <span class="text-[10px] text-gray-400 line-through block">₹1,100</span>
+                  <span class="text-xs font-extrabold text-cashify-green">₹99 w/ Coupon</span>
+                </div>
+                <span class="w-6 h-6 rounded-full bg-cashify-lightMint flex items-center justify-center">
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-cashify-darkTeal"></i>
+                </span>
+              </div>
+            </div>
+
+            <!-- Secondary Card: Oppo Reno 8 -->
+            <div onclick="openDeviceRepair('Oppo Reno 8')" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-sm relative cursor-pointer active:scale-[0.98] transition">
+              <div class="w-full h-24 bg-gray-50 rounded-xl flex items-center justify-center mb-2">
+                <svg width="46" height="78" viewBox="0 0 60 105" fill="none">
+                  <rect x="4" y="2" width="52" height="101" rx="9" fill="#334155"/>
+                  <rect x="7" y="5" width="46" height="95" rx="7" fill="url(#oppoRenoGrad)"/>
+                  <circle cx="15" cy="11" r="2" fill="#0F172A"/>
+                  <defs>
+                    <linearGradient id="oppoRenoGrad" x1="7" y1="5" x2="53" y2="100" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#6366F1"/>
+                      <stop offset="1" stop-color="#06B6D4"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <span class="text-[10px] font-bold text-gray-400 uppercase">OPPO</span>
+              <h3 class="font-bold text-sm text-gray-900">Oppo Reno 8</h3>
+              <div class="flex items-center justify-between mt-1.5 pt-1.5 border-t border-gray-100">
+                <div>
+                  <span class="text-[10px] text-gray-400 block">Cheap LCD</span>
+                  <span class="text-xs font-bold text-gray-800">₹1,350</span>
+                </div>
+                <span class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-gray-500"></i>
+                </span>
+              </div>
+            </div>
+
+            <!-- Third Card: iPhone 13 -->
+            <div onclick="openDeviceRepair('iPhone 13')" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-sm relative cursor-pointer active:scale-[0.98] transition">
+              <div class="w-full h-24 bg-gray-50 rounded-xl flex items-center justify-center mb-2">
+                <svg width="46" height="78" viewBox="0 0 60 105" fill="none">
+                  <rect x="4" y="2" width="52" height="101" rx="11" fill="#0F172A"/>
+                  <rect x="7" y="5" width="46" height="95" rx="9" fill="url(#iphoneGrad)"/>
+                  <rect x="20" y="5" width="20" height="5" rx="2.5" fill="#0F172A"/>
+                  <defs>
+                    <linearGradient id="iphoneGrad" x1="7" y1="5" x2="53" y2="100" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#0EA5E9"/>
+                      <stop offset="1" stop-color="#2563EB"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <span class="text-[10px] font-bold text-gray-400 uppercase">APPLE</span>
+              <h3 class="font-bold text-sm text-gray-900">iPhone 13</h3>
+              <div class="flex items-center justify-between mt-1.5 pt-1.5 border-t border-gray-100">
+                <div>
+                  <span class="text-[10px] text-gray-400 block">Cheap LCD</span>
+                  <span class="text-xs font-bold text-gray-800">₹1,899</span>
+                </div>
+                <span class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-gray-500"></i>
+                </span>
+              </div>
+            </div>
+
+            <!-- Fourth Card: Samsung Galaxy A54 -->
+            <div onclick="openDeviceRepair('Samsung Galaxy A54')" class="bg-white rounded-2xl p-3 border border-gray-100 shadow-sm relative cursor-pointer active:scale-[0.98] transition">
+              <div class="w-full h-24 bg-gray-50 rounded-xl flex items-center justify-center mb-2">
+                <svg width="46" height="78" viewBox="0 0 60 105" fill="none">
+                  <rect x="4" y="2" width="52" height="101" rx="9" fill="#1E293B"/>
+                  <rect x="7" y="5" width="46" height="95" rx="7" fill="url(#samGrad)"/>
+                  <circle cx="30" cy="11" r="2" fill="#0F172A"/>
+                  <defs>
+                    <linearGradient id="samGrad" x1="7" y1="5" x2="53" y2="100" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#10B981"/>
+                      <stop offset="1" stop-color="#3B82F6"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <span class="text-[10px] font-bold text-gray-400 uppercase">SAMSUNG</span>
+              <h3 class="font-bold text-sm text-gray-900">Galaxy A54</h3>
+              <div class="flex items-center justify-between mt-1.5 pt-1.5 border-t border-gray-100">
+                <div>
+                  <span class="text-[10px] text-gray-400 block">Cheap LCD</span>
+                  <span class="text-xs font-bold text-gray-800">₹1,450</span>
+                </div>
+                <span class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-gray-500"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cashify Assurance Banner -->
+        <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-sm">
+          <h3 class="font-display font-bold text-xs text-gray-800 uppercase tracking-wider mb-2.5">Why Cashify Repair?</h3>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-gray-50 p-2 rounded-xl">
+              <i data-lucide="shield-check" class="w-5 h-5 text-cashify-teal mx-auto mb-1"></i>
+              <p class="text-[10px] font-bold text-gray-800">6 Months</p>
+              <p class="text-[9px] text-gray-500">Screen Warranty</p>
+            </div>
+            <div class="bg-gray-50 p-2 rounded-xl">
+              <i data-lucide="home" class="w-5 h-5 text-cashify-teal mx-auto mb-1"></i>
+              <p class="text-[10px] font-bold text-gray-800">Doorstep</p>
+              <p class="text-[9px] text-gray-500">Free Pickup/Fix</p>
+            </div>
+            <div class="bg-gray-50 p-2 rounded-xl">
+              <i data-lucide="award" class="w-5 h-5 text-cashify-teal mx-auto mb-1"></i>
+              <p class="text-[10px] font-bold text-gray-800">Certified</p>
+              <p class="text-[9px] text-gray-500">Expert Techs</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 2: REPAIR - BRAND & MODEL SELECTION                     -->
+      <!-- ============================================================ -->
+      <section id="view-repair" class="view-section px-4 pt-3 space-y-4">
+
+        <!-- Breadcrumb / Header -->
+        <div class="flex items-center gap-2">
+          <button onclick="navigateTo('home')" class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center">
+            <i data-lucide="arrow-left" class="w-4 h-4 text-gray-700"></i>
+          </button>
+          <div>
+            <h1 class="font-display font-bold text-base text-gray-900">Repair Mobile Phone</h1>
+            <p class="text-[11px] text-gray-500">Select Brand & Model for instant repair quote</p>
+          </div>
+        </div>
+
+        <!-- Step 1: Select Brand -->
+        <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-sm">
+          <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Step 1: Select Brand</span>
+          <div class="grid grid-cols-3 gap-2 mt-2.5" id="brandGrid">
+            <button onclick="selectBrand('Oppo', this)" class="brand-btn active-brand border-2 border-cashify-teal bg-cashify-lightMint/60 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center transition">
+              <span class="font-display font-extrabold text-sm text-cashify-darkTeal">OPPO</span>
+              <span class="text-[9px] font-semibold text-cashify-teal mt-0.5">Selected</span>
+            </button>
+            <button onclick="selectBrand('Vivo', this)" class="brand-btn border border-gray-200 bg-white rounded-xl py-2.5 px-2 flex flex-col items-center justify-center hover:border-gray-300 transition">
+              <span class="font-display font-bold text-sm text-gray-700">VIVO</span>
+              <span class="text-[9px] text-gray-400 mt-0.5">2 Models</span>
+            </button>
+            <button onclick="selectBrand('Samsung', this)" class="brand-btn border border-gray-200 bg-white rounded-xl py-2.5 px-2 flex flex-col items-center justify-center hover:border-gray-300 transition">
+              <span class="font-display font-bold text-sm text-gray-700">SAMSUNG</span>
+              <span class="text-[9px] text-gray-400 mt-0.5">2 Models</span>
+            </button>
+            <button onclick="selectBrand('Apple', this)" class="brand-btn border border-gray-200 bg-white rounded-xl py-2.5 px-2 flex flex-col items-center justify-center hover:border-gray-300 transition">
+              <span class="font-display font-bold text-sm text-gray-700">APPLE</span>
+              <span class="text-[9px] text-gray-400 mt-0.5">2 Models</span>
+            </button>
+            <button onclick="selectBrand('OnePlus', this)" class="brand-btn border border-gray-200 bg-white rounded-xl py-2.5 px-2 flex flex-col items-center justify-center hover:border-gray-300 transition">
+              <span class="font-display font-bold text-sm text-gray-700">ONEPLUS</span>
+              <span class="text-[9px] text-gray-400 mt-0.5">2 Models</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Select Model -->
+        <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <span id="modelListHeading" class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Step 2: Select Oppo Model</span>
+            <span class="text-[10px] font-bold text-cashify-darkTeal bg-cashify-lightMint px-2 py-0.5 rounded-full">Instant Pricing</span>
+          </div>
+
+          <div id="modelsContainer" class="space-y-2.5">
+            <!-- Populated dynamically via JS with Oppo F17 at top -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 3: PHONE REPAIR & SCREEN QUALITY CONFIGURATOR           -->
+      <!-- ============================================================ -->
+      <section id="view-oppo-f17" class="view-section px-4 pt-3 space-y-3.5">
+
+        <!-- Top Back Bar -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <button onclick="navigateTo('repair')" class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center">
+              <i data-lucide="arrow-left" class="w-4 h-4 text-gray-700"></i>
+            </button>
+            <div>
+              <h1 id="deviceHeaderTitle" class="font-display font-bold text-base text-gray-900">Oppo F17 Repair</h1>
+              <p class="text-[11px] text-gray-500">Doorstep Screen Replacement</p>
+            </div>
+          </div>
+          <span class="bg-green-100 text-green-700 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-green-600 animate-pulse"></span> In Stock
+          </span>
+        </div>
+
+        <!-- Device Overview Card -->
+        <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-sm flex items-center gap-3.5">
+          <div class="w-16 h-24 bg-cashify-softMint rounded-xl flex items-center justify-center shrink-0 border border-cashify-teal/20">
+            <svg width="44" height="80" viewBox="0 0 60 108" fill="none">
+              <rect x="3" y="2" width="54" height="104" rx="10" fill="#1E293B"/>
+              <rect x="6" y="5" width="48" height="98" rx="8" fill="url(#f17DetailGrad)"/>
+              <circle cx="14" cy="12" r="2.2" fill="#0F172A"/>
+              <path d="M22 25L35 42L27 56L44 74" stroke="white" stroke-opacity="0.55" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M35 42L48 36" stroke="white" stroke-opacity="0.45" stroke-width="1.1" stroke-linecap="round"/>
+              <rect x="21" y="98" width="18" height="2.2" rx="1.1" fill="white" fill-opacity="0.7"/>
+              <defs>
+                <linearGradient id="f17DetailGrad" x1="6" y1="5" x2="54" y2="103" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FB923C"/>
+                  <stop offset="0.55" stop-color="#F43F5E"/>
+                  <stop offset="1" stop-color="#2563EB"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <div class="flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="deviceBrandBadge" class="text-[10px] font-extrabold bg-gray-100 text-gray-700 px-2 py-0.5 rounded">OPPO</span>
+              <span id="deviceDisplayBadge" class="text-[10px] font-semibold text-cashify-darkTeal">Cheap LCD Display</span>
+            </div>
+            <h2 id="deviceModelFullName" class="font-display font-extrabold text-base text-gray-900 mt-1">Oppo F17 (CPH2095)</h2>
+            <p id="deviceWarrantyText" class="text-[11px] text-gray-500 mt-0.5">1 Month Cashify Warranty • Free Doorstep Service</p>
+            <div class="mt-2 flex items-center gap-2 text-[10px] font-semibold text-gray-600">
+              <span class="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-200">
+                <i data-lucide="clock" class="w-3 h-3 text-cashify-teal"></i> 45 Mins Fix
+              </span>
+              <span class="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded-md border border-gray-200">
+                <i data-lucide="shield" class="w-3 h-3 text-cashify-teal"></i> Data Safe
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN QUALITY SELECTOR (4 TIERS) ==================== -->
+        <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-display font-bold text-xs text-gray-800 uppercase tracking-wider">Select Screen Quality</h3>
+            <span class="text-[10px] font-bold text-cashify-darkTeal bg-cashify-lightMint px-2 py-0.5 rounded-full">4 Options</span>
+          </div>
+
+          <div id="screenTiersContainer" class="grid grid-cols-2 gap-2.5">
+            <!-- Dynamically rendered 4 screen tiers: Cheap LCD, LCD, AMOLED, Super AMOLED -->
+          </div>
+        </div>
+
+        <!-- Optional Extra Repairs Checklist -->
+        <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-display font-bold text-xs text-gray-800 uppercase tracking-wider">Optional Extra Repairs</h3>
+            <span class="text-[10px] font-semibold text-gray-400">Add-ons</span>
+          </div>
+
+          <div class="space-y-2">
+            <!-- Optional Add-on 1: Battery -->
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-gray-200 hover:border-gray-300 cursor-pointer transition">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="serviceBattery" onchange="recalculateBill()" class="w-4 h-4 accent-[#42C8B7] rounded cursor-pointer">
+                <div>
+                  <span class="font-semibold text-xs text-gray-800 block">Battery Replacement</span>
+                  <span class="text-[10px] text-gray-400">High capacity • 6 months warranty</span>
+                </div>
+              </div>
+              <span class="font-bold text-xs text-gray-800 shrink-0 ml-2">+₹699</span>
+            </label>
+
+            <!-- Optional Add-on 2: Charging Jack -->
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-gray-200 hover:border-gray-300 cursor-pointer transition">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="serviceCharging" onchange="recalculateBill()" class="w-4 h-4 accent-[#42C8B7] rounded cursor-pointer">
+                <div>
+                  <span class="font-semibold text-xs text-gray-800 block">Charging Jack / Port Fix</span>
+                  <span class="text-[10px] text-gray-400">Fast charging support</span>
+                </div>
+              </div>
+              <span class="font-bold text-xs text-gray-800 shrink-0 ml-2">+₹349</span>
+            </label>
+
+            <!-- Optional Add-on 3: Back Panel -->
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-gray-200 hover:border-gray-300 cursor-pointer transition">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="serviceBackPanel" onchange="recalculateBill()" class="w-4 h-4 accent-[#42C8B7] rounded cursor-pointer">
+                <div>
+                  <span class="font-semibold text-xs text-gray-800 block">Back Panel / Glass</span>
+                  <span class="text-[10px] text-gray-400">Scratch-free original finish</span>
+                </div>
+              </div>
+              <span class="font-bold text-xs text-gray-800 shrink-0 ml-2">+₹499</span>
+            </label>
+
+            <!-- Optional Add-on 4: Speaker / Mic -->
+            <label class="flex items-center justify-between p-2.5 rounded-xl border border-gray-200 hover:border-gray-300 cursor-pointer transition">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="serviceSpeaker" onchange="recalculateBill()" class="w-4 h-4 accent-[#42C8B7] rounded cursor-pointer">
+                <div>
+                  <span class="font-semibold text-xs text-gray-800 block">Speaker / Mic Repair</span>
+                  <span class="text-[10px] text-gray-400">Crystal clear call audio</span>
+                </div>
+              </div>
+              <span class="font-bold text-xs text-gray-800 shrink-0 ml-2">+₹299</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- ==================== COUPON CODE SECTION ==================== -->
+        <div class="coupon-box rounded-2xl p-3.5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="ticket-percent" class="w-4 h-4 text-cashify-darkTeal"></i>
+              <h3 class="font-display font-bold text-xs text-gray-900 uppercase tracking-wider">Apply Promo Coupon</h3>
+            </div>
+            <span class="text-[10px] font-bold text-cashify-green bg-white px-2 py-0.5 rounded-full border border-green-200">
+              Save up to ₹1,001
+            </span>
+          </div>
+
+          <!-- Input + Apply Button -->
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="couponInput"
+              placeholder="Enter code (e.g. OPPO99)"
+              class="flex-1 bg-white border border-gray-300 focus:border-cashify-teal focus:outline-none rounded-xl px-3 py-2 text-xs font-bold uppercase tracking-wider text-gray-900 placeholder:font-normal placeholder:normal-case"
+            />
+            <button
+              id="applyCouponBtn"
+              onclick="applyCouponFromInput()"
+              class="bg-cashify-slate hover:bg-gray-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition active:scale-95 shrink-0"
+            >
+              APPLY
+            </button>
+          </div>
+
+          <!-- Coupon Status Feedback Box -->
+          <div id="couponFeedback" class="hidden mt-2.5"></div>
+
+          <!-- One-Tap Available Coupons -->
+          <div class="mt-3 pt-2.5 border-t border-cashify-teal/20">
+            <p class="text-[10px] font-semibold text-gray-600 mb-1.5">Available Coupons (Tap to apply):</p>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="quickApplyCoupon('OPPO99')" class="bg-white hover:bg-cashify-teal hover:text-white text-cashify-darkTeal border border-cashify-teal/40 text-[10px] font-extrabold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                <span>OPPO99</span>
+                <span class="opacity-75 font-semibold">• Pay ₹99</span>
+              </button>
+              <button onclick="quickApplyCoupon('CASHIFY129')" class="bg-white hover:bg-cashify-teal hover:text-white text-cashify-darkTeal border border-cashify-teal/40 text-[10px] font-extrabold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                <span>CASHIFY129</span>
+                <span class="opacity-75 font-semibold">• Pay ₹129</span>
+              </button>
+              <button onclick="quickApplyCoupon('FIRST149')" class="bg-white hover:bg-cashify-teal hover:text-white text-cashify-darkTeal border border-cashify-teal/40 text-[10px] font-extrabold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                <span>FIRST149</span>
+                <span class="opacity-75 font-semibold">• Pay ₹149</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== BILL SUMMARY CARD ==================== -->
+        <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-sm space-y-2">
+          <h3 class="font-display font-bold text-xs text-gray-800 uppercase tracking-wider pb-1 border-b border-gray-100">Bill Summary</h3>
+
+          <div class="flex justify-between text-xs text-gray-600">
+            <span id="billScreenLabel">Oppo F17 (Cheap LCD)</span>
+            <span id="billScreenPrice" class="font-semibold text-gray-900">₹1,100</span>
+          </div>
+
+          <div id="billAddonsRow" class="hidden justify-between text-xs text-gray-600">
+            <span>Selected Extra Add-ons</span>
+            <span id="billAddonsPrice" class="font-semibold text-gray-900">₹0</span>
+          </div>
+
+          <div class="flex justify-between text-xs text-gray-600">
+            <span>Doorstep Technician Visit</span>
+            <span><span class="line-through text-gray-400 mr-1">₹99</span><strong class="text-cashify-green">FREE</strong></span>
+          </div>
+
+          <div id="discountRow" class="hidden justify-between text-xs text-cashify-green font-semibold">
+            <span id="discountLabel">Coupon Discount (OPPO99)</span>
+            <span id="billDiscount">-₹1,001</span>
+          </div>
+
+          <div class="pt-2 border-t border-dashed border-gray-200 flex items-center justify-between">
+            <div>
+              <span class="font-display font-extrabold text-sm text-gray-900">Total Payable</span>
+              <span class="block text-[10px] text-gray-400">Inclusive of all taxes</span>
+            </div>
+            <div class="text-right">
+              <span id="billTotal" class="font-display font-extrabold text-xl text-cashify-slate">₹1,100</span>
+              <span id="savingsBadge" class="hidden block text-[10px] font-bold text-cashify-green">You saved ₹1,001!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extra spacer so sticky checkout bar doesn't cover bill -->
+        <div class="h-16"></div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 4: SELL OLD PHONE VIEW                                  -->
+      <!-- ============================================================ -->
+      <section id="view-sell" class="view-section px-4 pt-3 space-y-4">
+        <div class="flex items-center gap-2">
+          <button onclick="navigateTo('home')" class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center">
+            <i data-lucide="arrow-left" class="w-4 h-4 text-gray-700"></i>
+          </button>
+          <div>
+            <h1 class="font-display font-bold text-base text-gray-900">Sell Old Phone</h1>
+            <p class="text-[11px] text-gray-500">Get instant cash at your doorstep</p>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-4 text-white shadow-sm">
+          <span class="text-[10px] font-bold uppercase bg-white/20 px-2 py-0.5 rounded-full">Instant UPI / Cash</span>
+          <h2 class="font-display font-extrabold text-lg mt-1.5">Sell Your Oppo F17</h2>
+          <p class="text-xs text-white/90 mt-0.5">Get up to <strong>₹6,850</strong> in 30 minutes with free home pickup.</p>
+          <button onclick="showToast('Instant Sell Quote: ₹6,850 for Oppo F17!')" class="mt-3 bg-white text-gray-900 font-bold text-xs px-4 py-2 rounded-xl shadow-sm">
+            Check Exact Value
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-sm space-y-2.5">
+          <h3 class="font-display font-bold text-xs text-gray-800 uppercase">How Cashify Sell Works</h3>
+          <div class="flex items-center gap-3 p-2 bg-gray-50 rounded-xl">
+            <span class="w-7 h-7 rounded-full bg-cashify-teal text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
+            <div>
+              <p class="text-xs font-bold text-gray-800">Check Price Online</p>
+              <p class="text-[10px] text-gray-500">Answer 4 simple questions about phone condition</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 p-2 bg-gray-50 rounded-xl">
+            <span class="w-7 h-7 rounded-full bg-cashify-teal text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
+            <div>
+              <p class="text-xs font-bold text-gray-800">Schedule Free Pickup</p>
+              <p class="text-[10px] text-gray-500">Agent visits your home or office at your slot</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 p-2 bg-gray-50 rounded-xl">
+            <span class="w-7 h-7 rounded-full bg-cashify-teal text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
+            <div>
+              <p class="text-xs font-bold text-gray-800">Get Paid Instantly</p>
+              <p class="text-[10px] text-gray-500">100% instant UPI or Bank transfer before handover</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- VIEW 5: MY ORDERS / BOOKINGS VIEW                            -->
+      <!-- ============================================================ -->
+      <section id="view-orders" class="view-section px-4 pt-3 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <button onclick="navigateTo('home')" class="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center">
+              <i data-lucide="arrow-left" class="w-4 h-4 text-gray-700"></i>
+            </button>
+            <div>
+              <h1 class="font-display font-bold text-base text-gray-900">My Repair Bookings</h1>
+              <p class="text-[11px] text-gray-500">Track your doorstep technician</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="ordersListContainer" class="space-y-3">
+          <div id="emptyOrdersState" class="bg-white rounded-2xl p-6 border border-gray-100 text-center space-y-2.5">
+            <div class="w-14 h-14 rounded-full bg-cashify-lightMint flex items-center justify-center mx-auto">
+              <i data-lucide="wrench" class="w-7 h-7 text-cashify-darkTeal"></i>
+            </div>
+            <h3 class="font-display font-bold text-sm text-gray-900">No Active Bookings Yet</h3>
+            <p class="text-xs text-gray-500">Book your Oppo F17 Screen Repair with coupon <strong>OPPO99</strong> and pay just ₹99!</p>
+            <button onclick="openDeviceRepair('Oppo F17')" class="mt-2 bg-cashify-teal text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm">
+              Repair Oppo F17 Now
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== STICKY REPAIR CHECKOUT BAR ==================== -->
+    <div id="oppoCheckoutBar" class="hidden absolute bottom-[64px] left-0 right-0 bg-white border-t border-gray-200 px-4 py-2.5 shadow-lg z-20">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="stickyFinalPrice" class="font-display font-extrabold text-lg text-gray-900">₹1,100</span>
+            <span id="stickyOldPrice" class="hidden text-xs text-gray-400 line-through">₹1,100</span>
+          </div>
+          <span id="stickyCouponTag" class="text-[10px] font-semibold text-cashify-darkTeal block">Cheap LCD • Apply OPPO99</span>
+        </div>
+        <button onclick="openBookingModal()" class="bg-cashify-teal hover:bg-cashify-darkTeal text-white font-display font-bold text-xs px-4 py-3 rounded-xl shadow-md flex items-center gap-1.5 active:scale-95 transition">
+          <span>Book Doorstep Repair</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== BOTTOM APP NAVIGATION BAR ==================== -->
+    <nav class="bg-white border-t border-gray-200 px-2 py-1.5 grid grid-cols-4 items-center z-30 shrink-0">
+      <button id="nav-home" onclick="navigateTo('home')" class="nav-tab flex flex-col items-center justify-center py-1 text-cashify-darkTeal transition">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold mt-0.5">Home</span>
+      </button>
+
+      <button id="nav-repair" onclick="navigateTo('repair')" class="nav-tab flex flex-col items-center justify-center py-1 text-gray-400 hover:text-gray-700 transition">
+        <i data-lucide="wrench" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold mt-0.5">Repair</span>
+      </button>
+
+      <button id="nav-f17" onclick="openDeviceRepair('Oppo F17')" class="nav-tab flex flex-col items-center justify-center py-1 text-gray-400 hover:text-gray-700 transition relative">
+        <span class="absolute -top-0.5 right-3 w-2 h-2 rounded-full bg-red-500"></span>
+        <i data-lucide="smartphone" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold mt-0.5">Oppo F17</span>
+      </button>
+
+      <button id="nav-orders" onclick="navigateTo('orders')" class="nav-tab flex flex-col items-center justify-center py-1 text-gray-400 hover:text-gray-700 transition relative">
+        <span id="orderBadgeCount" class="hidden absolute -top-0.5 right-4 bg-cashify-teal text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        <i data-lucide="package-check" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold mt-0.5">Orders</span>
+      </button>
+    </nav>
+
+    <!-- ==================== DOORSTEP BOOKING MODAL ==================== -->
+    <div id="bookingModal" class="hidden absolute inset-0 bg-black/55 z-50 flex items-end justify-center">
+      <div class="bg-white w-full rounded-t-3xl p-4 animate-pop max-h-[88%] overflow-y-auto">
+        <div class="flex items-center justify-between pb-2.5 border-b border-gray-100">
+          <div>
+            <h3 class="font-display font-extrabold text-base text-gray-900">Confirm Doorstep Repair</h3>
+            <p id="modalCouponInfo" class="text-[11px] font-semibold text-cashify-darkTeal">Oppo F17 (Cheap LCD)</p>
+          </div>
+          <button onclick="closeBookingModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="space-y-3 mt-3">
+          <div>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">Full Name</label>
+            <input type="text" id="custName" value="Rahul Sharma" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-semibold focus:border-cashify-teal focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">Mobile Number</label>
+            <input type="tel" id="custPhone" value="+91 98765 43210" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-semibold focus:border-cashify-teal focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">Doorstep Pickup / Repair Address</label>
+            <input type="text" id="custAddress" value="B-402, Shivalik Residency, Chandkheda, Ahmedabad" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-semibold focus:border-cashify-teal focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-gray-700 mb-1">Select Technician Slot</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="selectSlot(this, 'Today, 4:00 PM - 5:00 PM')" class="slot-btn border-2 border-cashify-teal bg-cashify-lightMint/50 text-cashify-darkTeal font-bold text-[11px] py-2 px-2 rounded-xl">
+                Today, 4:00 PM
+              </button>
+              <button type="button" onclick="selectSlot(this, 'Today, 6:30 PM - 7:30 PM')" class="slot-btn border border-gray-200 text-gray-600 font-semibold text-[11px] py-2 px-2 rounded-xl">
+                Today, 6:30 PM
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-gray-50 rounded-xl p-3 flex items-center justify-between border border-gray-200">
+            <div>
+              <span class="text-[11px] text-gray-500 block">Payable After Repair (Cash/UPI)</span>
+              <span class="text-[10px] font-semibold text-cashify-green">No advance payment required</span>
+            </div>
+            <span id="modalFinalPrice" class="font-display font-extrabold text-lg text-gray-900">₹1,100</span>
+          </div>
+
+          <button onclick="confirmDoorstepBooking()" class="w-full bg-cashify-teal hover:bg-cashify-darkTeal text-white font-display font-bold text-sm py-3 rounded-xl shadow-md transition active:scale-[0.99]">
+            Confirm Booking
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== BOOKING SUCCESS MODAL ==================== -->
+    <div id="successModal" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-[340px] rounded-3xl p-5 text-center space-y-3 animate-pop">
+        <div class="w-14 h-14 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <div>
+          <span id="confirmedOrderId" class="text-[10px] font-extrabold bg-cashify-lightMint text-cashify-darkTeal px-2.5 py-0.5 rounded-full">#CSFY-84920</span>
+          <h3 class="font-display font-extrabold text-lg text-gray-900 mt-1.5">Repair Booked!</h3>
+          <p class="text-xs text-gray-500 mt-0.5">Certified Cashify technician assigned for your doorstep repair.</p>
+        </div>
+
+        <div class="bg-gray-50 rounded-2xl p-3 text-left text-xs space-y-1.5 border border-gray-200">
+          <div class="flex justify-between">
+            <span class="text-gray-500">Device & Screen:</span>
+            <span id="confirmedDeviceText" class="font-bold text-gray-900">Oppo F17 (Cheap LCD)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-500">Slot:</span>
+            <span id="confirmedSlot" class="font-semibold text-gray-800">Today, 4:00 PM - 5:00 PM</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-500">Coupon Applied:</span>
+            <span id="confirmedCoupon" class="font-bold text-cashify-green">NONE</span>
+          </div>
+          <div class="flex justify-between pt-1.5 border-t border-gray-200">
+            <span class="font-bold text-gray-700">Total Payable:</span>
+            <span id="confirmedAmount" class="font-extrabold text-gray-900">₹1,100</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeSuccessAndViewOrders()" class="flex-1 bg-cashify-teal text-white font-bold text-xs py-3 rounded-xl shadow-sm">
+            View My Booking
+          </button>
+          <button onclick="closeSuccessModal()" class="px-4 bg-gray-100 text-gray-700 font-bold text-xs py-3 rounded-xl">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CITY SELECTOR MODAL ==================== -->
+    <div id="cityModal" class="hidden absolute inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-[320px] rounded-2xl p-4 animate-pop">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-display font-bold text-sm text-gray-900">Select Your City</h3>
+          <button onclick="toggleCityModal()" class="text-gray-400 hover:text-gray-700">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="setCity('Ahmedabad')" class="p-2.5 rounded-xl border border-cashify-teal bg-cashify-lightMint/50 text-xs font-bold text-cashify-darkTeal">Ahmedabad</button>
+          <button onclick="setCity('Gandhinagar')" class="p-2.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:border-cashify-teal">Gandhinagar</button>
+          <button onclick="setCity('Mumbai')" class="p-2.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:border-cashify-teal">Mumbai</button>
+          <button onclick="setCity('Delhi NCR')" class="p-2.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:border-cashify-teal">Delhi NCR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastBanner" class="hidden absolute top-16 left-4 right-4 bg-gray-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg z-50 text-center animate-pop">
+    </div>
+
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // Application State
+    const appState = {
+      currentView: 'home',
+      selectedBrand: 'Oppo',
+      selectedDeviceName: 'Oppo F17',
+      selectedScreenTierId: 'cheap-lcd',
+      appliedCoupon: null,
+      selectedSlot: 'Today, 4:00 PM - 5:00 PM',
+      orders: []
+    };
+
+    // Valid Coupons Configuration
+    // On Cheap LCD (₹1,100), OPPO99 -> ₹99 (₹1,001 off), CASHIFY129 -> ₹129 (₹971 off), FIRST149 -> ₹149 (₹951 off)
+    const COUPONS = {
+      'OPPO99': {
+        code: 'OPPO99',
+        discountAmount: 1001,
+        description: 'Mega Deal! ₹1,001 OFF applied'
+      },
+      'CASHIFY129': {
+        code: 'CASHIFY129',
+        discountAmount: 971,
+        description: 'Special Offer! ₹971 OFF applied'
+      },
+      'FIRST149': {
+        code: 'FIRST149',
+        discountAmount: 951,
+        description: 'First User Offer! ₹951 OFF applied'
+      }
+    };
+
+    // Complete Multi-Brand Phone Catalog with 4 Screen Quality Tiers
+    const DEVICE_CATALOG = {
+      'Oppo F17': {
+        brand: 'Oppo',
+        name: 'Oppo F17',
+        fullName: 'Oppo F17 (CPH2095)',
+        specs: '6.44" Display • Dynamic Orange / Navy',
+        featured: true,
+        offerBadge: '₹99 w/ OPPO99',
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1100, mrp: 2199, warranty: '1 Month Warranty', desc: 'Budget replacement display', tag: 'POPULAR' },
+          { id: 'lcd', name: 'LCD', price: 1599, mrp: 2699, warranty: '3 Months Warranty', desc: 'High brightness IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 2499, mrp: 3999, warranty: '6 Months Warranty', desc: 'Vibrant colors & deep blacks', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 3499, mrp: 5499, warranty: '6 Months Warranty', desc: '100% Original + Fingerprint', tag: 'ORIGINAL' }
+        ]
+      },
+      'Oppo Reno 8': {
+        brand: 'Oppo',
+        name: 'Oppo Reno 8',
+        fullName: 'Oppo Reno 8 5G (CPH2359)',
+        specs: '6.4" 90Hz Display • Shimmer Gold',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1350, mrp: 2499, warranty: '1 Month Warranty', desc: 'Budget replacement display', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 1899, mrp: 2999, warranty: '3 Months Warranty', desc: 'High brightness IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 2899, mrp: 4499, warranty: '6 Months Warranty', desc: 'Vibrant 90Hz AMOLED', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 3999, mrp: 5999, warranty: '6 Months Warranty', desc: '100% Original + Fingerprint', tag: 'ORIGINAL' }
+        ]
+      },
+      'Oppo A78 5G': {
+        brand: 'Oppo',
+        name: 'Oppo A78 5G',
+        fullName: 'Oppo A78 5G (CPH2495)',
+        specs: '6.56" 90Hz Display • Glowing Black',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1150, mrp: 2199, warranty: '1 Month Warranty', desc: 'Budget replacement display', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 1550, mrp: 2599, warranty: '3 Months Warranty', desc: 'High brightness IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 2299, mrp: 3599, warranty: '6 Months Warranty', desc: 'Vibrant colors & deep blacks', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 3199, mrp: 4899, warranty: '6 Months Warranty', desc: '100% Original OEM panel', tag: 'ORIGINAL' }
+        ]
+      },
+      'Oppo F21 Pro': {
+        brand: 'Oppo',
+        name: 'Oppo F21 Pro',
+        fullName: 'Oppo F21 Pro (CPH2363)',
+        specs: '6.43" Display • Sunset Orange',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1299, mrp: 2399, warranty: '1 Month Warranty', desc: 'Budget replacement display', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 1799, mrp: 2899, warranty: '3 Months Warranty', desc: 'High brightness IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 2699, mrp: 4199, warranty: '6 Months Warranty', desc: 'Vibrant colors & deep blacks', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 3699, mrp: 5499, warranty: '6 Months Warranty', desc: '100% Original + Fingerprint', tag: 'ORIGINAL' }
+        ]
+      },
+      'Vivo V27': {
+        brand: 'Vivo',
+        name: 'Vivo V27',
+        fullName: 'Vivo V27 5G (V2231)',
+        specs: '6.78" Curved Display • Magic Blue',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1499, mrp: 2699, warranty: '1 Month Warranty', desc: 'Budget replacement display', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 1999, mrp: 3199, warranty: '3 Months Warranty', desc: 'High brightness IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 3199, mrp: 4899, warranty: '6 Months Warranty', desc: '120Hz vibrant AMOLED', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 4499, mrp: 6499, warranty: '6 Months Warranty', desc: '100% Original Curved OEM', tag: 'ORIGINAL' }
+        ]
+      },
+      'Vivo T2x 5G': {
+        brand: 'Vivo',
+        name: 'Vivo T2x 5G',
+        fullName: 'Vivo T2x 5G (V2253)',
+        specs: '6.58" FHD+ Display • Aurora Gold',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1120, mrp: 2099, warranty: '1 Month Warranty', desc: 'Budget replacement display', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 1499, mrp: 2499, warranty: '3 Months Warranty', desc: 'High brightness IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 2199, mrp: 3499, warranty: '6 Months Warranty', desc: 'Vibrant colors & deep blacks', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 2999, mrp: 4599, warranty: '6 Months Warranty', desc: '100% Original OEM panel', tag: 'ORIGINAL' }
+        ]
+      },
+      'Samsung Galaxy A54': {
+        brand: 'Samsung',
+        name: 'Samsung Galaxy A54',
+        fullName: 'Samsung Galaxy A54 5G',
+        specs: '6.4" 120Hz Display • Awesome Lime',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1450, mrp: 2599, warranty: '1 Month Warranty', desc: 'Budget replacement display', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 1950, mrp: 3199, warranty: '3 Months Warranty', desc: 'High brightness IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 2999, mrp: 4599, warranty: '6 Months Warranty', desc: 'Vibrant 120Hz AMOLED', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 4199, mrp: 6199, warranty: '6 Months Warranty', desc: '100% Original Service Pack', tag: 'ORIGINAL' }
+        ]
+      },
+      'Samsung Galaxy M34': {
+        brand: 'Samsung',
+        name: 'Samsung Galaxy M34',
+        fullName: 'Samsung Galaxy M34 5G',
+        specs: '6.5" 120Hz Display • Waterfall Blue',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1250, mrp: 2299, warranty: '1 Month Warranty', desc: 'Budget replacement display', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 1699, mrp: 2799, warranty: '3 Months Warranty', desc: 'High brightness IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 2599, mrp: 3999, warranty: '6 Months Warranty', desc: 'Vibrant 120Hz AMOLED', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 3599, mrp: 5299, warranty: '6 Months Warranty', desc: '100% Original Service Pack', tag: 'ORIGINAL' }
+        ]
+      },
+      'iPhone 13': {
+        brand: 'Apple',
+        name: 'iPhone 13',
+        fullName: 'Apple iPhone 13 (A2633)',
+        specs: '6.1" Display • Starlight / Midnight',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1899, mrp: 3499, warranty: '1 Month Warranty', desc: 'Budget incell LCD replacement', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 2499, mrp: 4299, warranty: '3 Months Warranty', desc: 'True-tone supported IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 3899, mrp: 5999, warranty: '6 Months Warranty', desc: 'Soft OLED high contrast', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 5499, mrp: 8499, warranty: '6 Months Warranty', desc: '100% Original Super Retina', tag: 'ORIGINAL' }
+        ]
+      },
+      'iPhone 14': {
+        brand: 'Apple',
+        name: 'iPhone 14',
+        fullName: 'Apple iPhone 14 (A2882)',
+        specs: '6.1" Display • Blue / Purple',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 2199, mrp: 3999, warranty: '1 Month Warranty', desc: 'Budget incell LCD replacement', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 2899, mrp: 4799, warranty: '3 Months Warranty', desc: 'True-tone supported IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 4399, mrp: 6799, warranty: '6 Months Warranty', desc: 'Soft OLED high contrast', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 6199, mrp: 9499, warranty: '6 Months Warranty', desc: '100% Original Super Retina', tag: 'ORIGINAL' }
+        ]
+      },
+      'OnePlus Nord CE 3': {
+        brand: 'OnePlus',
+        name: 'OnePlus Nord CE 3',
+        fullName: 'OnePlus Nord CE 3 5G',
+        specs: '6.7" 120Hz Display • Aqua Surge',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1399, mrp: 2499, warranty: '1 Month Warranty', desc: 'Budget replacement display', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 1899, mrp: 2999, warranty: '3 Months Warranty', desc: 'High brightness IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 2899, mrp: 4399, warranty: '6 Months Warranty', desc: '120Hz Fluid AMOLED', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 3999, mrp: 5899, warranty: '6 Months Warranty', desc: '100% Original + Fingerprint', tag: 'ORIGINAL' }
+        ]
+      },
+      'OnePlus 11R': {
+        brand: 'OnePlus',
+        name: 'OnePlus 11R',
+        fullName: 'OnePlus 11R 5G (CPH2487)',
+        specs: '6.74" Curved Display • Sonic Black',
+        featured: false,
+        offerBadge: null,
+        screens: [
+          { id: 'cheap-lcd', name: 'Cheap LCD', price: 1699, mrp: 2999, warranty: '1 Month Warranty', desc: 'Budget replacement display', tag: 'VALUE' },
+          { id: 'lcd', name: 'LCD', price: 2299, mrp: 3699, warranty: '3 Months Warranty', desc: 'High brightness IPS LCD', tag: null },
+          { id: 'amoled', name: 'AMOLED', price: 3599, mrp: 5499, warranty: '6 Months Warranty', desc: '120Hz Super Fluid AMOLED', tag: null },
+          { id: 'super-amoled', name: 'Super AMOLED', price: 4899, mrp: 7299, warranty: '6 Months Warranty', desc: '100% Original Curved OEM', tag: 'ORIGINAL' }
+        ]
+      }
+    };
+
+    // Helper to safely refresh Lucide icons
+    function refreshIcons() {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // ==================== NAVIGATION CONTROLLER ====================
+    function navigateTo(viewName) {
+      appState.currentView = viewName;
+
+      // Hide all sections
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.remove('active');
+      });
+
+      // Show target section
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) {
+        target.classList.add('active');
+      }
+
+      // Scroll content to top
+      const appContent = document.getElementById('appContent');
+      if (appContent) appContent.scrollTop = 0;
+
+      // Toggle Sticky Checkout Bar
+      const checkoutBar = document.getElementById('oppoCheckoutBar');
+      if (checkoutBar) {
+        if (viewName === 'oppo-f17') {
+          checkoutBar.classList.remove('hidden');
+        } else {
+          checkoutBar.classList.add('hidden');
+        }
+      }
+
+      // Update Bottom Nav Active Styling
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('text-cashify-darkTeal');
+        tab.classList.add('text-gray-400');
+      });
+
+      const activeTabMap = {
+        'home': 'nav-home',
+        'repair': 'nav-repair',
+        'oppo-f17': 'nav-f17',
+        'orders': 'nav-orders',
+        'sell': 'nav-home'
+      };
+      const activeTabEl = document.getElementById(activeTabMap[viewName]);
+      if (activeTabEl) {
+        activeTabEl.classList.remove('text-gray-400');
+        activeTabEl.classList.add('text-cashify-darkTeal');
+      }
+
+      refreshIcons();
+    }
+
+    function openDeviceRepair(deviceName) {
+      const device = DEVICE_CATALOG[deviceName] || DEVICE_CATALOG['Oppo F17'];
+      appState.selectedDeviceName = device.name;
+      appState.selectedScreenTierId = 'cheap-lcd';
+
+      // Reset optional checkboxes when switching phones
+      ['serviceBattery', 'serviceCharging', 'serviceBackPanel', 'serviceSpeaker'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.checked = false;
+      });
+
+      // Update Device Header & Overview Card
+      document.getElementById('deviceHeaderTitle').textContent = `${device.name} Repair`;
+      document.getElementById('deviceBrandBadge').textContent = device.brand.toUpperCase();
+      document.getElementById('deviceModelFullName').textContent = device.fullName;
+
+      renderScreenTiers();
+      navigateTo('oppo-f17');
+      recalculateBill();
+    }
+
+    function selectScreenTier(tierId) {
+      appState.selectedScreenTierId = tierId;
+      renderScreenTiers();
+      recalculateBill();
+    }
+
+    function renderScreenTiers() {
+      const device = DEVICE_CATALOG[appState.selectedDeviceName] || DEVICE_CATALOG['Oppo F17'];
+      const container = document.getElementById('screenTiersContainer');
+
+      container.innerHTML = device.screens.map(tier => {
+        const isSelected = tier.id === appState.selectedScreenTierId;
+        return `
+          <div onclick="selectScreenTier('${tier.id}')"
+               class="p-3 rounded-xl border-2 cursor-pointer transition relative flex flex-col justify-between ${isSelected ? 'border-cashify-teal bg-cashify-lightMint/45 shadow-sm' : 'border-gray-200 bg-white hover:border-gray-300'}">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="font-display font-extrabold text-xs ${isSelected ? 'text-cashify-darkTeal' : 'text-gray-900'}">${tier.name}</span>
+                <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${isSelected ? 'border-cashify-teal bg-cashify-teal' : 'border-gray-300'}">
+                  ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+                </span>
+              </div>
+              ${tier.tag ? `<span class="inline-block text-[8px] font-extrabold px-1.5 py-0.5 rounded mb-1 ${tier.tag === 'ORIGINAL' ? 'bg-amber-100 text-amber-800' : 'bg-cashify-teal text-white'}">${tier.tag}</span>` : ''}
+              <p class="text-[10px] text-gray-500 leading-tight">${tier.desc}</p>
+            </div>
+            <div class="mt-2 pt-1.5 border-t border-gray-100 flex items-baseline justify-between">
+              <span class="font-display font-extrabold text-sm text-gray-900">₹${tier.price.toLocaleString('en-IN')}</span>
+              <span class="text-[9px] text-gray-400 line-through">₹${tier.mrp.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Sync overview card badges with selected screen quality
+      const selectedTier = device.screens.find(s => s.id === appState.selectedScreenTierId) || device.screens[0];
+      document.getElementById('deviceDisplayBadge').textContent = `${selectedTier.name} Display`;
+      document.getElementById('deviceWarrantyText').textContent = `${selectedTier.warranty} • Free Doorstep Service`;
+    }
+
+    // ==================== BRAND & MODEL SELECTION ====================
+    function selectBrand(brandName, btnEl) {
+      appState.selectedBrand = brandName;
+
+      // Reset all brand buttons
+      document.querySelectorAll('.brand-btn').forEach(btn => {
+        btn.className = 'brand-btn border border-gray-200 bg-white rounded-xl py-2.5 px-2 flex flex-col items-center justify-center hover:border-gray-300 transition';
+        btn.querySelector('span:first-child').className = 'font-display font-bold text-sm text-gray-700';
+        const sub = btn.querySelector('span:last-child');
+        if (sub.textContent === 'Selected') sub.textContent = 'Available';
+        sub.className = 'text-[9px] text-gray-400 mt-0.5';
+      });
+
+      // Highlight selected brand button
+      btnEl.className = 'brand-btn active-brand border-2 border-cashify-teal bg-cashify-lightMint/60 rounded-xl py-2.5 px-2 flex flex-col items-center justify-center transition';
+      btnEl.querySelector('span:first-child').className = 'font-display font-extrabold text-sm text-cashify-darkTeal';
+      const activeSub = btnEl.querySelector('span:last-child');
+      activeSub.textContent = 'Selected';
+      activeSub.className = 'text-[9px] font-semibold text-cashify-teal mt-0.5';
+
+      document.getElementById('modelListHeading').textContent = `Step 2: Select ${brandName} Model`;
+      renderModels(brandName);
+    }
+
+    function renderModels(brandName) {
+      const container = document.getElementById('modelsContainer');
+      const models = Object.values(DEVICE_CATALOG).filter(d => d.brand === brandName);
+
+      container.innerHTML = models.map(model => {
+        const isF17 = model.name === 'Oppo F17';
+        const cheapPrice = model.screens[0].price;
+        return `
+          <div onclick="openDeviceRepair('${model.name}')"
+               class="flex items-center justify-between p-3 rounded-xl border ${isF17 ? 'border-2 border-cashify-teal bg-cashify-softMint' : 'border-gray-200 bg-white'} cursor-pointer hover:border-cashify-teal transition">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-12 rounded-lg ${isF17 ? 'bg-cashify-teal/15' : 'bg-gray-100'} flex items-center justify-center shrink-0">
+                <i data-lucide="smartphone" class="w-5 h-5 ${isF17 ? 'text-cashify-darkTeal' : 'text-gray-500'}"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h4 class="font-bold text-sm text-gray-900">${model.name}</h4>
+                  ${model.featured ? '<span class="bg-cashify-teal text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">FEATURED</span>' : ''}
+                </div>
+                <p class="text-[10px] text-gray-500 mt-0.5">${model.specs}</p>
+                ${model.offerBadge ? `<span class="inline-block mt-1 text-[10px] font-extrabold text-cashify-green bg-green-100 px-2 py-0.5 rounded">${model.offerBadge}</span>` : '<span class="inline-block mt-1 text-[10px] font-semibold text-gray-500">Cheap LCD • LCD • AMOLED • Super AMOLED</span>'}
+              </div>
+            </div>
+            <div class="text-right shrink-0 ml-2">
+              <span class="text-[9px] text-gray-400 block">Starts at</span>
+              <span class="font-display font-extrabold text-xs text-gray-900 block">₹${cheapPrice.toLocaleString('en-IN')}</span>
+              <span class="text-[10px] font-bold text-cashify-darkTeal">Repair →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshIcons();
+    }
+
+    // ==================== BILL & COUPON CALCULATION ENGINE ====================
+    function getBillBreakdown() {
+      const device = DEVICE_CATALOG[appState.selectedDeviceName] || DEVICE_CATALOG['Oppo F17'];
+      const selectedTier = device.screens.find(s => s.id === appState.selectedScreenTierId) || device.screens[0];
+      const screenPrice = selectedTier.price;
+
+      let addonsTotal = 0;
+      if (document.getElementById('serviceBattery')?.checked) addonsTotal += 699;
+      if (document.getElementById('serviceCharging')?.checked) addonsTotal += 349;
+      if (document.getElementById('serviceBackPanel')?.checked) addonsTotal += 499;
+      if (document.getElementById('serviceSpeaker')?.checked) addonsTotal += 299;
+
+      return {
+        device,
+        selectedTier,
+        screenPrice,
+        addonsTotal,
+        subtotal: screenPrice + addonsTotal
+      };
+    }
+
+    function applyCouponFromInput() {
+      const rawCode = document.getElementById('couponInput').value.trim().toUpperCase();
+      if (!rawCode) {
+        showCouponError('Please enter a coupon code (try OPPO99)');
+        return;
+      }
+      applyCouponCode(rawCode);
+    }
+
+    function quickApplyCoupon(code) {
+      document.getElementById('couponInput').value = code;
+      applyCouponCode(code);
+    }
+
+    function applyCouponCode(code) {
+      const coupon = COUPONS[code];
+      if (!coupon) {
+        appState.appliedCoupon = null;
+        showCouponError(`Invalid code "${code}". Try OPPO99, CASHIFY129, or FIRST149.`);
+        recalculateBill();
+        return;
+      }
+
+      appState.appliedCoupon = coupon;
+      recalculateBill();
+    }
+
+    function removeCoupon() {
+      appState.appliedCoupon = null;
+      document.getElementById('couponInput').value = '';
+      document.getElementById('couponFeedback').classList.add('hidden');
+      recalculateBill();
+      showToast('Coupon removed');
+    }
+
+    function showCouponError(msg) {
+      const feedback = document.getElementById('couponFeedback');
+      feedback.className = 'mt-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-3 py-2 text-[11px] font-semibold flex items-center justify-between animate-pop';
+      feedback.innerHTML = `<span>⚠️ ${msg}</span>`;
+    }
+
+    function recalculateBill() {
+      const { device, selectedTier, screenPrice, addonsTotal, subtotal } = getBillBreakdown();
+      let discount = 0;
+      let finalTotal = subtotal;
+
+      const discountRow = document.getElementById('discountRow');
+      const savingsBadge = document.getElementById('savingsBadge');
+      const feedback = document.getElementById('couponFeedback');
+      const addonsRow = document.getElementById('billAddonsRow');
+
+      // Update Screen & Addons rows
+      document.getElementById('billScreenLabel').textContent = `${device.name} (${selectedTier.name})`;
+      document.getElementById('billScreenPrice').textContent = `₹${screenPrice.toLocaleString('en-IN')}`;
+
+      if (addonsTotal > 0) {
+        addonsRow.classList.remove('hidden');
+        addonsRow.classList.add('flex');
+        document.getElementById('billAddonsPrice').textContent = `₹${addonsTotal.toLocaleString('en-IN')}`;
+      } else {
+        addonsRow.classList.add('hidden');
+        addonsRow.classList.remove('flex');
+      }
+
+      if (appState.appliedCoupon && subtotal > 0) {
+        discount = Math.min(appState.appliedCoupon.discountAmount, subtotal - 99);
+        finalTotal = subtotal - discount;
+
+        // Update Discount Row
+        discountRow.classList.remove('hidden');
+        discountRow.classList.add('flex');
+        document.getElementById('discountLabel').textContent = `Coupon Discount (${appState.appliedCoupon.code})`;
+        document.getElementById('billDiscount').textContent = `-₹${discount.toLocaleString('en-IN')}`;
+
+        // Update Success Feedback Box
+        feedback.className = 'mt-2.5 bg-green-50 border border-green-200 text-green-800 rounded-xl px-3 py-2 text-[11px] flex items-center justify-between animate-pop';
+        feedback.innerHTML = `
+          <div>
+            <span class="font-extrabold text-green-700 block">🎉 '${appState.appliedCoupon.code}' Applied!</span>
+            <span class="text-[10px] text-green-700">You saved ₹${discount.toLocaleString('en-IN')} on ${device.name}</span>
+          </div>
+          <button onclick="removeCoupon()" class="text-[10px] font-bold text-red-600 underline ml-2">Remove</button>
+        `;
+
+        // Savings Badge
+        savingsBadge.textContent = `You saved ₹${discount.toLocaleString('en-IN')}!`;
+        savingsBadge.classList.remove('hidden');
+
+        // Sticky Bottom Bar Updates
+        document.getElementById('stickyOldPrice').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+        document.getElementById('stickyOldPrice').classList.remove('hidden');
+        document.getElementById('stickyCouponTag').textContent = `Code ${appState.appliedCoupon.code} applied!`;
+        document.getElementById('stickyCouponTag').className = 'text-[10px] font-bold text-cashify-green';
+      } else {
+        discountRow.classList.add('hidden');
+        discountRow.classList.remove('flex');
+        savingsBadge.classList.add('hidden');
+        document.getElementById('stickyOldPrice').classList.add('hidden');
+        document.getElementById('stickyCouponTag').textContent = `${selectedTier.name} • Apply OPPO99`;
+        document.getElementById('stickyCouponTag').className = 'text-[10px] font-semibold text-cashify-darkTeal';
+      }
+
+      // Format Prices
+      document.getElementById('billTotal').textContent = `₹${finalTotal.toLocaleString('en-IN')}`;
+      document.getElementById('stickyFinalPrice').textContent = `₹${finalTotal.toLocaleString('en-IN')}`;
+
+      return { device, selectedTier, subtotal, discount, finalTotal };
+    }
+
+    // ==================== BOOKING FLOW & ORDER MANAGEMENT ====================
+    function openBookingModal() {
+      const { device, selectedTier, finalTotal } = recalculateBill();
+
+      document.getElementById('modalFinalPrice').textContent = `₹${finalTotal.toLocaleString('en-IN')}`;
+      document.getElementById('modalCouponInfo').textContent = appState.appliedCoupon
+        ? `${device.name} (${selectedTier.name}) • Coupon ${appState.appliedCoupon.code}`
+        : `${device.name} (${selectedTier.name}) • Standard Price`;
+
+      document.getElementById('bookingModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeBookingModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+    }
+
+    function selectSlot(btn, slotText) {
+      appState.selectedSlot = slotText;
+      document.querySelectorAll('.slot-btn').forEach(b => {
+        b.className = 'slot-btn border border-gray-200 text-gray-600 font-semibold text-[11px] py-2 px-2 rounded-xl';
+      });
+      btn.className = 'slot-btn border-2 border-cashify-teal bg-cashify-lightMint/50 text-cashify-darkTeal font-bold text-[11px] py-2 px-2 rounded-xl';
+    }
+
+    function confirmDoorstepBooking() {
+      const { device, selectedTier, subtotal, discount, finalTotal } = recalculateBill();
+      const name = document.getElementById('custName').value.trim() || 'Customer';
+      const phone = document.getElementById('custPhone').value.trim() || '+91 98765 43210';
+      const address = document.getElementById('custAddress').value.trim() || 'Ahmedabad';
+      const orderId = '#CSFY-' + Math.floor(10000 + Math.random() * 90000);
+      const couponUsed = appState.appliedCoupon ? appState.appliedCoupon.code : 'NONE';
+
+      // Save to Orders State
+      appState.orders.unshift({
+        id: orderId,
+        device: device.name,
+        service: `${selectedTier.name} Screen`,
+        slot: appState.selectedSlot,
+        customer: name,
+        phone: phone,
+        address: address,
+        subtotal: subtotal,
+        discount: discount,
+        finalTotal: finalTotal,
+        coupon: couponUsed,
+        status: 'Technician Assigned'
+      });
+
+      renderOrdersList();
+
+      // Update Success Modal
+      document.getElementById('confirmedOrderId').textContent = orderId;
+      document.getElementById('confirmedDeviceText').textContent = `${device.name} (${selectedTier.name})`;
+      document.getElementById('confirmedSlot').textContent = appState.selectedSlot;
+      document.getElementById('confirmedCoupon').textContent = couponUsed;
+      document.getElementById('confirmedAmount').textContent = `₹${finalTotal.toLocaleString('en-IN')}`;
+
+      closeBookingModal();
+      document.getElementById('successModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('successModal').classList.add('hidden');
+    }
+
+    function closeSuccessAndViewOrders() {
+      closeSuccessModal();
+      navigateTo('orders');
+    }
+
+    function renderOrdersList() {
+      const container = document.getElementById('ordersListContainer');
+      const badge = document.getElementById('orderBadgeCount');
+
+      if (appState.orders.length === 0) return;
+
+      badge.textContent = appState.orders.length;
+      badge.classList.remove('hidden');
+
+      container.innerHTML = appState.orders.map(order => `
+        <div class="bg-white rounded-2xl p-3.5 border-2 border-cashify-teal/60 shadow-sm space-y-2.5 animate-pop">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+            <div>
+              <span class="text-[10px] font-bold text-gray-400">${order.id}</span>
+              <h3 class="font-display font-extrabold text-sm text-gray-900">${order.device} - ${order.service}</h3>
+            </div>
+            <span class="bg-green-100 text-green-700 text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+              ${order.status}
+            </span>
+          </div>
+
+          <div class="text-[11px] text-gray-600 space-y-1">
+            <p><strong>Customer:</strong> ${order.customer} (${order.phone})</p>
+            <p><strong>Slot:</strong> ${order.slot}</p>
+            <p><strong>Address:</strong> ${order.address}</p>
+            ${order.coupon !== 'NONE' ? `<p class="text-cashify-green font-bold">Coupon ${order.coupon} Applied (Saved ₹${order.discount.toLocaleString('en-IN')})</p>` : ''}
+          </div>
+
+          <div class="pt-2 border-t border-dashed border-gray-200 flex items-center justify-between">
+            <span class="text-[11px] text-gray-500">Payable at Doorstep</span>
+            <span class="font-display font-extrabold text-base text-gray-900">₹${order.finalTotal.toLocaleString('en-IN')}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== UTILITIES (CITY & TOAST) ====================
+    function toggleCityModal() {
+      document.getElementById('cityModal').classList.toggle('hidden');
+    }
+
+    function setCity(cityName) {
+      document.getElementById('selectedCityText').textContent = cityName;
+      toggleCityModal();
+      showToast(`Location updated to ${cityName}`);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    // Initial Render on DOM Ready
+    window.addEventListener('DOMContentLoaded', () => {
+      renderModels('Oppo');
+      renderScreenTiers();
+      recalculateBill();
+      refreshIcons();
+    });
+  </script>
+</body>
+</html>
